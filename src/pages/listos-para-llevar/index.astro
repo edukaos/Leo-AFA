@@ -1,0 +1,75 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { products, categories } from '../../data/products';
+---
+<Base title="Listos para llevar" description="Piezas de madera terminadas y saldos de producción del taller Leo AFA en Monte Grande: carteles, tablas, lámparas, relojes y regalos. Pedilas por WhatsApp.">
+  <section class="wrap cat-head">
+    <nav aria-label="Ruta" class="crumbs"><a href="/">Inicio</a> / Listos para llevar</nav>
+    <h1 class="t-hero" style="max-width: none">Listos para llevar</h1>
+    <p class="t-lead">Piezas terminadas y saldos de producción. Hay pocas de cada una; si se agota, te la hacemos a medida.</p>
+  </section>
+
+  <section class="wrap cat-body">
+    <form class="filters" id="filtros" aria-label="Filtrar productos">
+      <fieldset>
+        <legend>Categoría</legend>
+        {categories.map((c) => <label><input type="checkbox" name="cat" value={c} /> {c}</label>)}
+      </fieldset>
+      <fieldset>
+        <legend>Ofertas</legend>
+        <label><input type="checkbox" name="sale" value="1" /> Solo saldos</label>
+      </fieldset>
+      <p class="filters__count" aria-live="polite"><span id="cuenta">{products.length}</span> piezas</p>
+    </form>
+    <div class="cat-grid" id="grilla">
+      {products.map((p) => (
+        <div data-cat={p.category} data-sale={p.sale ? '1' : '0'}><ProductCard product={p} /></div>
+      ))}
+      <p class="cat-empty" id="vacio" hidden>No hay piezas con esos filtros. Probá sacar alguno o <a href="/cotizador">cotizá una a medida</a>.</p>
+    </div>
+  </section>
+
+  <section class="wrap" style="padding-bottom: var(--section)">
+    <div class="cat-cta dark">
+      <h2 class="t-h3">¿No encontrás lo que buscás? Lo hacemos a tu medida.</h2>
+      <a class="btn btn--lg" style="background: var(--hueso); color: var(--algarrobo)" href="/cotizador">Abrir el cotizador</a>
+    </div>
+  </section>
+</Base>
+
+<script>
+  const form = document.getElementById('filtros') as HTMLFormElement;
+  const items = [...document.querySelectorAll<HTMLElement>('#grilla > [data-cat]')];
+  function apply() {
+    const fd = new FormData(form);
+    const cats = fd.getAll('cat').map(String);
+    const onlySale = fd.get('sale') === '1';
+    let n = 0;
+    for (const el of items) {
+      const show = (!cats.length || cats.includes(el.dataset.cat!)) && (!onlySale || el.dataset.sale === '1');
+      el.hidden = !show;
+      if (show) n++;
+    }
+    document.getElementById('cuenta')!.textContent = String(n);
+    document.getElementById('vacio')!.hidden = n > 0;
+  }
+  form.addEventListener('change', apply);
+</script>
+
+<style>
+  .cat-head { padding-block: 32px; display: flex; flex-direction: column; gap: 18px; }
+  .crumbs { font-size: 0.9rem; color: var(--tierra); }
+  .cat-body { display: flex; flex-wrap: wrap; gap: 40px; align-items: start; padding-bottom: 64px; }
+  .filters { flex: 1 1 220px; display: flex; flex-direction: column; gap: 22px; background: var(--hueso); border-radius: 24px; padding: 24px; position: sticky; top: 20px; }
+  .filters fieldset { border: 0; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .filters legend { font-family: var(--f-display); font-size: 1.25rem; margin-bottom: 8px; }
+  .filters label { display: flex; gap: 10px; align-items: center; min-height: 32px; cursor: pointer; }
+  .filters input { width: 18px; height: 18px; accent-color: var(--quemado); }
+  .filters__count { color: var(--tierra); font-size: 0.9rem; }
+  .cat-grid { flex: 999 1 600px; min-width: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 32px 24px; }
+  .cat-grid > [hidden] { display: none; }
+  .cat-empty { grid-column: 1 / -1; }
+  .cat-cta { border-radius: var(--r-lg); padding: clamp(28px, 5vw, 48px); display: flex; flex-wrap: wrap; gap: 24px; justify-content: space-between; align-items: center; }
+  @media (max-width: 760px) { .filters { position: static; } }
+</style>

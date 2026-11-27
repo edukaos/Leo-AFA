@@ -1,0 +1,67 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../../layouts/Base.astro';
+import { services, type Service } from '../../data/services';
+import { img } from '../../data/images';
+import { site } from '../../data/site';
+import { waLink } from '../../lib/whatsapp';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { slug: s.slug }, props: { service: s } }));
+}
+const { service: s } = Astro.props as { service: Service };
+const others = services.filter((x) => x.slug !== s.slug);
+const schema = {
+  '@context': 'https://schema.org', '@type': 'Service',
+  name: s.name, serviceType: s.name, description: s.intro,
+  provider: { '@id': `${site.url}/#taller` },
+  areaServed: ['Monte Grande', 'Esteban Echeverría', 'AMBA', 'Argentina']
+};
+---
+<Base title={s.seoTitle} description={`${s.intro} Taller Leo AFA en Monte Grande, envíos a todo el país.`} image={img[s.image].src} schema={[schema]}>
+  <section class="wrap sv-hero">
+    <div class="sv-hero__text">
+      <nav aria-label="Ruta" class="crumbs"><a href="/">Inicio</a> / <a href="/#servicios">Qué hacemos</a> / {s.name}</nav>
+      <h1 class="t-hero" style="max-width: 12ch">{s.name} a medida en Monte Grande</h1>
+      <p class="t-lead">{s.intro}</p>
+      <div class="sv-hero__cta">
+        <a class="btn btn--primary btn--lg" href="/cotizador">Cotizá tu pieza</a>
+        <a class="btn btn--wa btn--lg" href={waLink(site.whatsappE164, `¡Hola Leo! Quiero consultar por ${s.name.toLowerCase()}.`)} rel="noopener">Consultar por WhatsApp</a>
+      </div>
+    </div>
+    <div class="ph sv-hero__img"><Image src={img[s.image]} alt={`Pieza hecha con ${s.name.toLowerCase()} en el taller`} widths={[480, 760, 1000]} sizes="(max-width: 900px) 92vw, 560px" loading="eager" fetchpriority="high" /></div>
+  </section>
+
+  <section class="surface">
+    <div class="section wrap sv-cols">
+      <div><h2 class="t-h3">Materiales</h2><ul>{s.materials.map((m) => <li>{m}</li>)}</ul></div>
+      <div><h2 class="t-h3">Ideal para</h2><ul>{s.uses.map((u) => <li>{u}</li>)}</ul></div>
+      <div><h2 class="t-h3">Cómo pedirlo</h2><p class="t-muted">Mandanos tu archivo (DXF, SVG, AI o PDF) o una foto de referencia. Si no tenés diseño, lo hacemos con vos.</p></div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="t-h2" style="margin-bottom: 36px">Trabajos con {s.name.toLowerCase()}</h2>
+    <div class="sv-gallery">{s.gallery.map((k) => <div class="ph"><Image src={img[k]} alt="" widths={[400, 640]} sizes="(max-width: 760px) 92vw, 400px" /></div>)}</div>
+  </section>
+
+  <section class="wrap" style="padding-bottom: var(--section)">
+    <h2 class="t-h3" style="margin-bottom: 20px">Otras técnicas del taller</h2>
+    <ul class="sv-others" role="list">{others.map((o) => <li><a href={`/servicios/${o.slug}`}>{o.name}</a></li>)}</ul>
+  </section>
+</Base>
+<style>
+  .crumbs { font-size: 0.9rem; color: var(--tierra); }
+  .sv-hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: center; padding-block: 28px 72px; }
+  .sv-hero__text { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 24px; }
+  .sv-hero__cta { display: flex; flex-wrap: wrap; gap: 12px; }
+  .sv-hero__img { flex: 1 1 420px; aspect-ratio: 4 / 3.4; border-radius: 240px 240px var(--r-md) var(--r-md); }
+  .sv-cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; }
+  .sv-cols ul { margin: 16px 0 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; }
+  .sv-cols p { margin-top: 16px; }
+  .sv-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 24px; }
+  .sv-gallery .ph { aspect-ratio: 4 / 3; }
+  .sv-others { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 12px; }
+  .sv-others a { display: inline-flex; align-items: center; min-height: 48px; padding: 0 22px; border: 1.5px solid var(--algarrobo); border-radius: 999px; text-decoration: none; font-weight: 700; }
+  .sv-others a:hover { background: var(--algarrobo); color: var(--hueso); }
+</style>
