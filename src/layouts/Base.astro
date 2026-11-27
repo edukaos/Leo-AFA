@@ -5,6 +5,9 @@ import '@fontsource/figtree/latin-500.css';
 import '@fontsource/figtree/latin-700.css';
 import '@fontsource/figtree/latin-400-italic.css';
 import '../styles/global.css';
+import fontDisplay from '@fontsource/caprasimo/files/caprasimo-latin-400-normal.woff2?url';
+import fontText from '@fontsource/figtree/files/figtree-latin-400-normal.woff2?url';
+import fontBold from '@fontsource/figtree/files/figtree-latin-700-normal.woff2?url';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import ContactBar from '../components/ContactBar.astro';
@@ -53,6 +56,9 @@ const localBusiness = {
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     {noindex && <meta name="robots" content="noindex" />}
+    <link rel="preload" href={fontDisplay} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontText} as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href={fontBold} as="font" type="font/woff2" crossorigin />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <meta name="theme-color" content="#E8D9BF" />
     <meta property="og:type" content={type} />

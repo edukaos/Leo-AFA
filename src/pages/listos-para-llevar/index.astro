@@ -22,6 +22,7 @@ import { products, categories } from '../../data/products';
       </fieldset>
       <p class="filters__count" aria-live="polite"><span id="cuenta">{products.length}</span> piezas</p>
     </form>
+    <h2 class="visually-hidden">Piezas disponibles</h2>
     <div class="cat-grid" id="grilla">
       {products.map((p) => (
         <div data-cat={p.category} data-sale={p.sale ? '1' : '0'}><ProductCard product={p} /></div>
