@@ -1,0 +1,248 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Guarda from '../components/Guarda.astro';
+import Sello from '../components/Sello.astro';
+import ProductCard from '../components/ProductCard.astro';
+import { img } from '../data/images';
+import { services } from '../data/services';
+import { works } from '../data/works';
+import { products } from '../data/products';
+import { faqs } from '../data/faqs';
+
+const featured = ['tabla-asado', 'bandeja-matera', 'cuadro-futbolero', 'agenda-gaucha']
+  .map((s) => products.find((p) => p.slug === s)!)
+  .filter(Boolean);
+const [w1, w2, w3, w4, w5] = works;
+
+const faqSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: faqs.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } }))
+};
+---
+<Base
+  title="Leo AFA"
+  description="Taller familiar en Monte Grande. Corte y grabado láser, corte y tallado CNC a medida: carteles, regalos, deco y piezas para tu emprendimiento. Cotizá online."
+  image={img.miHogar.src}
+  schema={[faqSchema]}
+>
+  <section class="hero wrap">
+    <div class="hero__text">
+      <h1 class="t-hero">Piezas de madera que se quedan a vivir en tu casa.</h1>
+      <p class="t-lead">Somos un taller familiar en Monte Grande. Cortamos, grabamos, tallamos y pintamos a mano carteles, regalos y objetos hechos a tu medida.</p>
+      <div class="hero__cta">
+        <a class="btn btn--primary btn--lg" href="/cotizador">Cotizá tu pieza</a>
+        <a class="link-strong" href="#taller">Mirá lo que hacemos</a>
+      </div>
+    </div>
+    <div class="hero__media">
+      <div class="hero__frame">
+        <Image src={img.miHogar} alt="Cartel “Mi Hogar” de madera con sol, mate y guarda pampa, cortado en capas y pintado a mano"
+          widths={[420, 640, 900]} sizes="(max-width: 760px) 92vw, 500px" loading="eager" fetchpriority="high" />
+      </div>
+      <div class="hero__sello"><Sello /></div>
+    </div>
+  </section>
+
+  <Guarda id="guarda-portada" />
+
+  <section id="taller" class="section wrap">
+    <div class="section-head">
+      <h2 class="t-h2" style="max-width: 14ch">Recién salido del taller</h2>
+      <p>Cada pieza se diseña con quien la encarga. Estas son algunas de las últimas que entregamos.</p>
+    </div>
+    <div class="collage">
+      <figure class="c-a">
+        <div class="ph"><Image src={img[w1.image]} alt={w1.alt} widths={[480, 760, 1000]} sizes="(max-width: 760px) 92vw, 700px" /></div>
+        <figcaption><span>{w1.title}</span><em>{w1.caption}</em></figcaption>
+      </figure>
+      <div class="c-b">
+        <figure>
+          <div class="ph ph--arch"><Image src={img[w2.image]} alt={w2.alt} widths={[400, 600]} sizes="(max-width: 760px) 92vw, 480px" /></div>
+          <figcaption><span>{w2.title}</span><em>{w2.caption}</em></figcaption>
+        </figure>
+        <figure>
+          <div class="ph"><Image src={img[w3.image]} alt={w3.alt} widths={[400, 600]} sizes="(max-width: 760px) 92vw, 480px" /></div>
+          <figcaption><span>{w3.title}</span><em>{w3.caption}</em></figcaption>
+        </figure>
+      </div>
+      <figure class="c-c">
+        <div class="ph"><Image src={img[w4.image]} alt={w4.alt} widths={[400, 600]} sizes="(max-width: 760px) 92vw, 480px" /></div>
+        <figcaption><span>{w4.title}</span><em>{w4.caption}</em></figcaption>
+      </figure>
+      <figure class="c-d">
+        <div class="ph"><Image src={img[w5.image]} alt={w5.alt} widths={[480, 760]} sizes="(max-width: 760px) 92vw, 700px" /></div>
+        <figcaption><span>{w5.title}</span><em>{w5.caption}</em></figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="servicios" class="surface">
+    <div class="section wrap svc">
+      <div class="svc__intro">
+        <h2 class="t-h2">Qué hacemos</h2>
+        <p class="t-muted">Cuatro máquinas y muchas manos. Si no sabés qué técnica necesitás, contanos la idea y te asesoramos.</p>
+      </div>
+      <ul class="svc__list" role="list">
+        {services.map((s) => (
+          <li>
+            <a class="svc__row" href={`/servicios/${s.slug}`}>
+              <span class="svc__name">{s.name}</span>
+              <span class="svc__desc">{s.summary}</span>
+              <span class="svc__thumb ph"><Image src={img[s.image]} alt="" widths={[160, 280]} sizes="140px" /></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <div class="quote-cta">
+      <div class="quote-cta__text">
+        <h2 class="t-h2">¿Cuánto sale tu idea?</h2>
+        <p>Elegí técnica, madera, medida y terminación, y mirá un precio estimado en el momento. Después nos lo mandás por WhatsApp y Leo te lo confirma.</p>
+        <a class="btn btn--dark btn--lg" href="/cotizador">Abrir el cotizador</a>
+      </div>
+      <dl class="quote-cta__ticket">
+        <div><dt>Cartel tallado</dt><dd>60 × 30 cm</dd></div>
+        <div><dt>Madera</dt><dd>Eucalipto</dd></div>
+        <div><dt>Terminación</dt><dd>Pintado a mano</dd></div>
+        <div class="quote-cta__total"><dt>Estimado</dt><dd>en 1 minuto</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section id="leo" class="wrap leo">
+    <figure class="leo__photo">
+      <div class="ph"><Image src={img.matera} alt="Bandeja matera de madera con posavasos grabados, en el taller" widths={[480, 760]} sizes="(max-width: 760px) 92vw, 600px" /></div>
+      <figcaption class="leo__note">Acá va una foto de Leo en el taller</figcaption>
+    </figure>
+    <div class="leo__text">
+      <h2 class="t-h2">Conocé a Leo</h2>
+      <p class="t-lead">[Historia en primera persona: cómo empezó el taller, por qué la madera, quiénes trabajan con él. Dos o tres párrafos cortos, en el tono con que Leo le habla a sus clientes.]</p>
+      <p class="leo__sign">Leo, desde el taller en Monte Grande</p>
+    </div>
+  </section>
+
+  <section class="dark">
+    <div class="section wrap">
+      <h2 class="t-h2" style="margin-bottom: 48px">Lo que dicen quienes ya tienen su pieza</h2>
+      <div class="reviews">
+        {[1, 2, 3].map(() => (
+          <blockquote>
+            <p>[Reseña real de un cliente, tomada de Google o Instagram.]</p>
+            <footer>[Nombre], [barrio o ciudad]</footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap">
+    <h2 class="t-h2" style="margin-bottom: 44px">De la idea a tu casa</h2>
+    <ol class="steps" role="list">
+      <li><span class="steps__n">1</span><strong>Nos contás la idea</strong><span>Con un archivo, un dibujo en una servilleta o una foto que viste por ahí.</span></li>
+      <li><span class="steps__n">2</span><strong>Te mostramos cómo va a quedar</strong><span>Te pasamos el diseño y el presupuesto. Ajustamos hasta que te encante.</span></li>
+      <li><span class="steps__n">3</span><strong>La hacemos y te llega</strong><span>Retirás por Monte Grande o te la enviamos a cualquier punto del país.</span></li>
+    </ol>
+  </section>
+
+  <section class="surface">
+    <div class="section wrap">
+      <div class="section-head">
+        <div>
+          <h2 class="t-h2">Listos para llevar</h2>
+          <p style="margin-top: 12px">Piezas terminadas y saldos de producción. Hay pocas de cada una.</p>
+        </div>
+        <a class="link-strong" href="/listos-para-llevar">Ver todas</a>
+      </div>
+      <div class="grid-products">
+        {featured.map((p) => <ProductCard product={p} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section wrap faq" style="max-width: 860px">
+    <h2 class="t-h2" style="margin-bottom: 20px">Preguntas que nos hacen seguido</h2>
+    {faqs.map((f) => (
+      <details><summary>{f.q}</summary><p>{f.a}</p></details>
+    ))}
+  </section>
+</Base>
+
+<style>
+  .hero { display: flex; flex-wrap: wrap; gap: 48px; align-items: end; padding-block: 40px 72px; }
+  .hero__text { flex: 1 1 520px; min-width: 0; display: flex; flex-direction: column; gap: 30px; padding-bottom: 24px; }
+  .hero__cta { display: flex; flex-wrap: wrap; gap: 22px; align-items: center; }
+  .hero__media { flex: 1 1 420px; min-width: 0; position: relative; display: flex; justify-content: center; padding: 20px 0 0 40px; }
+  .hero__frame { width: 100%; max-width: 520px; aspect-ratio: 520 / 600; border-radius: 260px 260px 22px 22px; background: var(--quemado); padding: 14px; }
+  .hero__frame :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: 246px 246px 12px 12px; background: var(--arena); }
+  .hero__sello { position: absolute; left: 0; bottom: 60px; }
+
+  .collage { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 24px; }
+  .collage figure { margin: 0; display: flex; flex-direction: column; gap: 12px; }
+  .collage figcaption { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+  .collage figcaption span { font-family: var(--f-display); font-size: 1.4rem; }
+  .collage figcaption em { color: var(--tierra-suave); }
+  .collage .ph :global(img) { width: 100%; height: 100%; object-fit: cover; }
+  .c-a { grid-column: span 7; } .c-a .ph { height: 520px; }
+  .c-b { grid-column: span 5; display: flex; flex-direction: column; gap: 24px; }
+  .c-b figure:first-child .ph { height: 248px; }
+  .c-b figure:last-child .ph { height: 210px; }
+  .ph--arch { border-radius: 999px 999px var(--r-md) var(--r-md); }
+  .c-c { grid-column: span 5; } .c-c .ph { height: 300px; }
+  .c-d { grid-column: span 7; } .c-d .ph { height: 300px; }
+
+  .svc { display: flex; flex-wrap: wrap; gap: 56px; }
+  .svc__intro { flex: 1 1 300px; display: flex; flex-direction: column; gap: 18px; }
+  .svc__list { flex: 2 1 620px; min-width: 0; margin: 0; padding: 0; list-style: none; }
+  .svc__row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; padding: 26px 0; border-top: 1.5px solid var(--arena-2); text-decoration: none; }
+  .svc__name { flex: 1 1 260px; font-family: var(--f-display); font-size: clamp(1.9rem, 3vw, 2.5rem); line-height: 1.05; }
+  .svc__desc { flex: 1 1 240px; color: var(--tierra); }
+  .svc__thumb { flex: 0 0 132px; height: 99px; border-radius: var(--r-sm); }
+  .svc__row:hover .svc__name { color: var(--quemado); }
+
+  .quote-cta { border-radius: var(--r-lg); background: var(--celeste); color: var(--celeste-tinta); padding: clamp(28px, 5vw, 56px); display: flex; flex-wrap: wrap; gap: 48px; align-items: center; }
+  .quote-cta__text { flex: 1 1 420px; display: flex; flex-direction: column; gap: 18px; align-items: start; }
+  .quote-cta__text p { font-size: 1.125rem; max-width: 30em; }
+  .quote-cta__ticket { flex: 1 1 340px; margin: 0; background: var(--hueso); color: var(--algarrobo); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 14px; }
+  .quote-cta__ticket div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px dashed var(--arena-2); padding-bottom: 12px; }
+  .quote-cta__ticket dt { color: var(--tierra-suave); }
+  .quote-cta__ticket dd { margin: 0; font-weight: 600; }
+  .quote-cta__total { border-bottom: 0 !important; padding: 4px 0 0 !important; align-items: baseline; }
+  .quote-cta__total dt { color: var(--algarrobo); font-weight: 600; }
+  .quote-cta__total dd { font-family: var(--f-display); font-size: 1.9rem; font-weight: 400; }
+
+  .leo { display: flex; flex-wrap: wrap; gap: 56px; align-items: center; padding-bottom: var(--section); }
+  .leo__photo { flex: 1 1 400px; margin: 0; position: relative; }
+  .leo__photo .ph { height: 520px; }
+  .leo__note { position: absolute; left: 16px; bottom: 16px; background: var(--hueso); padding: 8px 14px; border-radius: 999px; font-size: 0.875rem; color: var(--tierra); }
+  .leo__text { flex: 1 1 440px; display: flex; flex-direction: column; gap: 22px; }
+  .leo__sign { font-family: var(--f-display); font-size: 1.6rem; color: var(--quemado); }
+
+  .reviews { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 40px; }
+  .reviews blockquote { margin: 0; display: flex; flex-direction: column; gap: 16px; border-top: 1.5px solid #6B5039; padding-top: 24px; }
+  .reviews p { font-family: var(--f-display); font-size: 1.5rem; line-height: 1.35; }
+  .reviews footer { color: var(--crema-oscuro); }
+
+  .steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 40px; }
+  .steps li { display: flex; flex-direction: column; gap: 12px; }
+  .steps__n { font-family: var(--f-display); font-size: 4rem; line-height: 1; color: var(--quemado); }
+  .steps strong { font-size: 1.3rem; }
+  .steps li > span:last-child { color: var(--tierra); }
+
+  .grid-products { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 28px; }
+
+  @media (max-width: 900px) {
+    .c-a, .c-b, .c-c, .c-d { grid-column: 1 / -1; }
+    .c-a .ph { height: 380px; }
+    .hero__media { padding-left: 0; }
+    .hero__sello { left: -6px; bottom: 24px; transform: scale(0.8); transform-origin: bottom left; }
+  }
+  @media (max-width: 560px) {
+    .c-a .ph, .leo__photo .ph { height: 300px; }
+    .hero { padding-top: 16px; gap: 32px; }
+  }
+</style>

@@ -1,0 +1,78 @@
+---
+import '@fontsource/caprasimo/latin-400.css';
+import '@fontsource/figtree/latin-400.css';
+import '@fontsource/figtree/latin-500.css';
+import '@fontsource/figtree/latin-700.css';
+import '@fontsource/figtree/latin-400-italic.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import ContactBar from '../components/ContactBar.astro';
+import { site } from '../data/site';
+
+interface Props {
+  title: string;
+  description: string;
+  image?: string;
+  type?: 'website' | 'product';
+  /** Objetos JSON-LD adicionales para esta página. */
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, image, type = 'website', schema = [], noindex = false } = Astro.props;
+const canonical = new URL(Astro.url.pathname, site.url).href;
+const fullTitle = title === site.name ? `${site.name}, ${site.tagline}` : `${title} | ${site.name}`;
+const ogImage = image ? new URL(image, site.url).href : undefined;
+
+const localBusiness = {
+  '@context': 'https://schema.org',
+  '@type': 'HomeAndConstructionBusiness',
+  '@id': `${site.url}/#taller`,
+  name: site.name,
+  description: site.tagline,
+  url: site.url,
+  telephone: site.phoneE164,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: site.address,
+    addressLocality: site.locality,
+    addressRegion: site.region,
+    postalCode: site.postalCode,
+    addressCountry: 'AR'
+  },
+  areaServed: ['Monte Grande', 'Esteban Echeverría', 'Zona sur', 'CABA', 'AMBA', 'Argentina'],
+  sameAs: site.socials.map((s) => s.url)
+};
+---
+<!doctype html>
+<html lang="es-AR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta name="theme-color" content="#E8D9BF" />
+    <meta property="og:type" content={type} />
+    <meta property="og:locale" content="es_AR" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    {ogImage && <meta property="og:image" content={ogImage} />}
+    <meta name="twitter:card" content="summary_large_image" />
+    <slot name="head" />
+    <script type="application/ld+json" set:html={JSON.stringify([localBusiness, ...schema])} />
+  </head>
+  <body>
+    <a class="skip-link" href="#contenido">Saltar al contenido</a>
+    <Header />
+    <main id="contenido">
+      <slot />
+    </main>
+    <Footer />
+    <ContactBar />
+  </body>
+</html>

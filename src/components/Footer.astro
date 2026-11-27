@@ -1,0 +1,37 @@
+---
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Guarda from './Guarda.astro';
+---
+<Guarda id="guarda-pie" />
+<footer class="ftr dark" id="contacto">
+  <div class="wrap ftr__grid">
+    <div class="ftr__col">
+      <span class="ftr__name">{site.name}</span>
+      <p class="ftr__muted">Taller de corte, grabado y tallado en {site.locality}, Esteban Echeverría.</p>
+    </div>
+    <div class="ftr__col">
+      <h2 class="ftr__h">Hablemos</h2>
+      <a href={waLink(site.whatsappE164, site.whatsappGreeting)} rel="noopener">WhatsApp {site.phoneDisplay}</a>
+      <a href={`tel:${site.phoneE164}`}>Llamar al {site.phoneDisplay}</a>
+      <span class="ftr__muted">{site.address}, {site.locality}</span>
+    </div>
+    <div class="ftr__col">
+      <h2 class="ftr__h">Horarios del taller</h2>
+      {site.hours.map((h) => <span class="ftr__muted">{h}</span>)}
+    </div>
+    <div class="ftr__col">
+      <h2 class="ftr__h">Seguí el taller</h2>
+      {site.socials.map((s) => <a href={s.url} rel="noopener">{s.name}</a>)}
+    </div>
+  </div>
+  <div class="wrap ftr__legal">© {new Date().getFullYear()} {site.name}. Privacidad, términos y defensa del consumidor.</div>
+</footer>
+<style>
+  .ftr__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 40px; padding-block: 64px 40px; }
+  .ftr__col { display: flex; flex-direction: column; gap: 10px; }
+  .ftr__name { font-family: var(--f-display); font-size: 2.1rem; }
+  .ftr__h { font-family: var(--f-text); font-weight: 700; font-size: 1rem; letter-spacing: 0; line-height: 1.6; }
+  .ftr__muted { color: var(--crema-oscuro); }
+  .ftr__legal { border-top: 1px solid var(--tierra); padding-block: 20px 32px; font-size: 0.875rem; color: var(--arena-2); }
+</style>

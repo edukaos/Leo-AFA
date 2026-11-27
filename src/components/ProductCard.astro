@@ -1,0 +1,33 @@
+---
+import { Image } from 'astro:assets';
+import type { Product } from '../data/products';
+import { img } from '../data/images';
+import { formatARS } from '../lib/quote';
+interface Props { product: Product }
+const { product: p } = Astro.props;
+const href = `/listos-para-llevar/${p.slug}`;
+---
+<article class="pc">
+  <a class="pc__img ph" href={href} tabindex="-1" aria-hidden="true">
+    <Image src={img[p.images[0]]} alt="" widths={[320, 480, 640]} sizes="(max-width: 760px) 80vw, 300px" />
+    {p.sale && <span class="badge pc__badge">Saldo</span>}
+  </a>
+  <div class="pc__body">
+    <div>
+      <h3 class="pc__name"><a href={href}>{p.name}</a></h3>
+      <p class="pc__detail">{p.detail}</p>
+    </div>
+    <span class="pc__price">{p.price === null ? 'Consultar' : formatARS(p.price)}</span>
+  </div>
+</article>
+<style>
+  .pc { display: flex; flex-direction: column; gap: 14px; }
+  .pc__img { position: relative; display: block; aspect-ratio: 4 / 3.6; }
+  .pc__badge { position: absolute; top: 14px; left: 14px; }
+  .pc__body { display: flex; justify-content: space-between; align-items: start; gap: 12px; }
+  .pc__name { font-size: 1.35rem; line-height: 1.15; }
+  .pc__name a { text-decoration: none; }
+  .pc__name a:hover { text-decoration: underline; }
+  .pc__detail { color: var(--tierra-suave); font-size: 0.95rem; margin-top: 4px; }
+  .pc__price { font-weight: 700; white-space: nowrap; }
+</style>

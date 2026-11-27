@@ -1,0 +1,56 @@
+---
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import Icon from './Icon.astro';
+const nav = [
+  { href: '/#taller', label: 'Del taller' },
+  { href: '/#servicios', label: 'Qué hacemos' },
+  { href: '/cotizador', label: 'Cotizador' },
+  { href: '/listos-para-llevar', label: 'Listos para llevar' },
+  { href: '/#leo', label: 'Conocé a Leo' }
+];
+const path = Astro.url.pathname;
+---
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a href="/" class="hdr__brand" aria-label={`${site.name}, inicio`}>
+      <span class="hdr__logo" aria-hidden="true">logo</span>
+      <span class="hdr__name">{site.name}</span>
+    </a>
+    <nav class="hdr__nav" aria-label="Principal">
+      {nav.map((n) => <a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a>)}
+    </nav>
+    <div class="hdr__actions">
+      <a class="hdr__phone" href={`tel:${site.phoneE164}`}>{site.phoneDisplay}</a>
+      <a class="btn btn--wa btn--sm" href={waLink(site.whatsappE164, site.whatsappGreeting)} rel="noopener">
+        <Icon name="whatsapp" /> WhatsApp
+      </a>
+      <details class="hdr__menu">
+        <summary aria-label="Abrir menú"><Icon name="menu" size={20} /></summary>
+        <nav aria-label="Menú del celular">
+          {nav.map((n) => <a href={n.href}>{n.label}</a>)}
+          <a href={`tel:${site.phoneE164}`}>Llamar al {site.phoneDisplay}</a>
+        </nav>
+      </details>
+    </div>
+  </div>
+</header>
+<style>
+  .hdr__in { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding-block: 20px; }
+  .hdr__brand { display: flex; align-items: center; gap: 12px; text-decoration: none; }
+  .hdr__logo { width: 48px; height: 48px; border: 1.5px dashed #8A6A4A; border-radius: 999px; display: grid; place-items: center; font-size: 11px; color: var(--tierra-suave); }
+  .hdr__name { font-family: var(--f-display); font-size: 1.65rem; }
+  .hdr__nav { display: flex; gap: 30px; font-weight: 500; }
+  .hdr__nav a { text-decoration: none; }
+  .hdr__nav a[aria-current='page'] { text-decoration: underline; }
+  .hdr__actions { display: flex; align-items: center; gap: 14px; }
+  .hdr__phone { font-weight: 600; font-size: 0.95rem; }
+  .hdr__menu { display: none; position: relative; }
+  .hdr__menu summary { list-style: none; width: 46px; height: 46px; border: 1.5px solid var(--algarrobo); border-radius: 999px; display: grid; place-items: center; cursor: pointer; }
+  .hdr__menu summary::-webkit-details-marker { display: none; }
+  .hdr__menu nav { position: absolute; right: 0; top: 56px; z-index: 30; min-width: 240px; background: var(--hueso); border-radius: var(--r-md); box-shadow: var(--shadow); padding: 10px; display: flex; flex-direction: column; }
+  .hdr__menu nav a { padding: 12px 14px; text-decoration: none; font-weight: 600; border-radius: 12px; }
+  .hdr__menu nav a:hover { background: var(--kraft); }
+  @media (max-width: 1080px) { .hdr__nav { display: none; } .hdr__menu { display: block; } }
+  @media (max-width: 760px) { .hdr__phone, .hdr__actions .btn--wa { display: none; } .hdr__name { font-size: 1.4rem; } .hdr__logo { width: 40px; height: 40px; } }
+</style>

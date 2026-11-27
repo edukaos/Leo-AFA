@@ -6,6 +6,5 @@ export default defineConfig({
   site: 'https://leoafa.com.ar',
   trailingSlash: 'never',
   integrations: [sitemap()],
-  build: { inlineStylesheets: 'always' },
-  image: { layout: 'constrained' }
+  build: { inlineStylesheets: 'always' }
 });

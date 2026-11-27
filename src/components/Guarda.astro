@@ -1,0 +1,18 @@
+---
+// Franja de guarda pampa: el separador firma del sitio.
+interface Props { id?: string }
+const { id = 'guarda' } = Astro.props;
+---
+<div class="guarda" aria-hidden="true">
+  <svg width="100%" height="28">
+    <defs>
+      <pattern id={id} width="48" height="28" patternUnits="userSpaceOnUse">
+        <path fill="#C9A77C" fill-rule="evenodd" d="M22 2H26V6H30V10H34V18H30V22H26V26H22V22H18V18H14V10H18V6H22Z M22 12H26V16H22Z M0 13H14V15H0Z M34 13H48V15H34Z" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="28" fill={`url(#${id})`} />
+  </svg>
+</div>
+<style>
+  .guarda { background: var(--algarrobo); padding: 10px 0; }
+</style>
