@@ -1,0 +1,231 @@
+---
+import Base from '../layouts/Base.astro';
+import { quoteRates as r } from '../data/quote-rates';
+import { site } from '../data/site';
+import { waLink } from '../lib/whatsapp';
+import { computeQuote, formatARS, type QuoteInput } from '../lib/quote';
+
+const initial: QuoteInput = { serviceId: r.services[0].id, materialIndex: 0, width: 30, height: 20, qty: 10, detailIndex: 0, finishIndex: 0, extras: [], deliveryIndex: 0 };
+const q = computeQuote(initial, r);
+---
+<Base
+  title="Cotizador online"
+  description="Calculá cuánto sale tu pieza de corte láser, grabado o CNC: elegí material, medida, cantidad y terminación y mandá la cotización por WhatsApp. Taller en Monte Grande."
+>
+  <section class="wrap q-head">
+    <h1 class="t-hero" style="max-width: none">¿Cuánto sale tu idea?</h1>
+    <p class="t-lead">Completá los pasos y mirá el precio estimado al instante. Después nos lo mandás por WhatsApp y Leo te confirma el valor final y los plazos.</p>
+  </section>
+
+  <section class="wrap q-body">
+    <form id="cotizador" class="q-form" data-rates={JSON.stringify(r)} data-phone={site.whatsappE164}>
+      <fieldset class="q-step">
+        <legend>1. Técnica</legend>
+        <div class="pills pills--cards">
+          {r.services.map((s, i) => (
+            <label class="pill"><input type="radio" name="serviceId" value={s.id} checked={i === 0} /><span>{s.name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>2. Material</legend>
+        {r.services.map((s, si) => (
+          <div class="pills" data-materials-for={s.id} hidden={si !== 0}>
+            {s.materials.map((m, i) => (
+              <label class="pill"><input type="radio" name={`material-${s.id}`} value={i} checked={i === 0} /><span>{m.name}</span></label>
+            ))}
+          </div>
+        ))}
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>3. Medida y cantidad</legend>
+        <div class="q-nums">
+          <label>Ancho (cm)<input type="number" name="width" min="1" inputmode="decimal" value={initial.width} /></label>
+          <label>Alto (cm)<input type="number" name="height" min="1" inputmode="decimal" value={initial.height} /></label>
+          <label>Cantidad<input type="number" name="qty" min="1" inputmode="numeric" value={initial.qty} /></label>
+        </div>
+        <p class="q-hint">Desde 10 unidades tenés 8 % de descuento, y desde 50, 15 %.</p>
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>4. Nivel de detalle</legend>
+        <p class="q-hint">Más detalle lleva más minutos de máquina.</p>
+        <div class="pills pills--cards">
+          {r.details.map((d, i) => (
+            <label class="pill pill--two"><input type="radio" name="detailIndex" value={i} checked={i === 0} /><span><strong>{d.name}</strong><small>{d.hint}</small></span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>5. Terminación</legend>
+        <div class="pills">
+          {r.finishes.map((f, i) => (
+            <label class="pill"><input type="radio" name="finishIndex" value={i} checked={i === 0} /><span><i class="swatch" style={`background:${f.swatch}`}></i>{f.name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>6. Extras</legend>
+        <div class="pills">
+          {r.extras.map((e) => (
+            <label class="pill"><input type="checkbox" name="extras" value={e.id} /><span>{e.name}</span></label>
+          ))}
+        </div>
+        <p class="q-hint">¿Tenés un archivo o una foto de referencia? Mandala por WhatsApp junto con la cotización.</p>
+      </fieldset>
+
+      <fieldset class="q-step">
+        <legend>7. Entrega</legend>
+        <div class="pills pills--cards">
+          {r.deliveries.map((d, i) => (
+            <label class="pill"><input type="radio" name="deliveryIndex" value={i} checked={i === 0} /><span>{d.name}</span></label>
+          ))}
+        </div>
+      </fieldset>
+    </form>
+
+    <aside class="q-side" aria-label="Resumen de la cotización">
+      <div class="q-preview" aria-hidden="true">
+        <div class="q-piece" data-out="piece" style={`width:${Math.round(30 * 7)}px;height:${Math.round(20 * 7)}px;background:${r.finishes[0].swatch}`}>
+          <span class="q-dim q-dim--w" data-out="dimW">30 cm</span>
+          <span class="q-dim q-dim--h" data-out="dimH">20 cm</span>
+        </div>
+        <span class="q-preview__label">Vista a escala, <span data-out="finishName">{q.finishName}</span></span>
+      </div>
+
+      <div class="q-ticket" aria-live="polite">
+        <h2 class="q-ticket__title">Tu presupuesto</h2>
+        <p class="q-ticket__sum" data-out="summary">{q.serviceName}, {q.materialName}, {q.width} × {q.height} cm, {q.qty} unidades</p>
+        <dl class="q-lines">
+          <div><dt>Material</dt><dd data-out="material">{formatARS(q.material)}</dd></div>
+          <div><dt>Tiempo de máquina</dt><dd data-out="machine">{formatARS(q.machine)}</dd></div>
+          <div><dt>Terminación</dt><dd data-out="finish">Sin cargo</dd></div>
+          <div><dt>Extras</dt><dd data-out="extras">Ninguno</dd></div>
+          <div data-out="discountRow"><dt data-out="discountLabel">Descuento por cantidad (8 %)</dt><dd data-out="discount">− {formatARS(q.discount)}</dd></div>
+          <div><dt>Entrega</dt><dd data-out="delivery">Sin cargo</dd></div>
+        </dl>
+        <div class="q-total"><span>Total estimado</span><strong data-out="total">{formatARS(q.total)}</strong></div>
+        <p class="q-unit"><span data-out="perUnit">{formatARS(q.perUnit)}</span> por unidad</p>
+        <a class="btn btn--wa btn--lg q-send" data-out="wa" href={waLink(site.whatsappE164, 'Hola Leo, quiero cotizar una pieza.')} rel="noopener">Enviar por WhatsApp</a>
+        <p class="q-note">Es un precio orientativo. Leo revisa tu diseño y te confirma el valor final.</p>
+      </div>
+    </aside>
+  </section>
+</Base>
+
+<script>
+  import { computeQuote, formatARS, quoteMessage, type QuoteInput } from '../lib/quote';
+  import { waLink } from '../lib/whatsapp';
+  import type { QuoteRates } from '../data/quote-rates';
+
+  const form = document.getElementById('cotizador') as HTMLFormElement;
+  const rates = JSON.parse(form.dataset.rates!) as QuoteRates;
+  const phone = form.dataset.phone!;
+  const out = (k: string) => document.querySelector<HTMLElement>(`[data-out="${k}"]`)!;
+
+  function read(): QuoteInput {
+    const fd = new FormData(form);
+    const serviceId = String(fd.get('serviceId'));
+    return {
+      serviceId,
+      materialIndex: Number(fd.get(`material-${serviceId}`) ?? 0),
+      width: Number(fd.get('width')),
+      height: Number(fd.get('height')),
+      qty: Number(fd.get('qty')),
+      detailIndex: Number(fd.get('detailIndex')),
+      finishIndex: Number(fd.get('finishIndex')),
+      extras: fd.getAll('extras').map(String),
+      deliveryIndex: Number(fd.get('deliveryIndex'))
+    };
+  }
+
+  function render() {
+    const input = read();
+    document.querySelectorAll<HTMLElement>('[data-materials-for]').forEach((el) => {
+      el.hidden = el.dataset.materialsFor !== input.serviceId;
+    });
+    const r = computeQuote(input, rates);
+    const money = (n: number, empty: string) => (n > 0 ? formatARS(n) : empty);
+    out('summary').textContent = `${r.serviceName}, ${r.materialName}, ${r.width} × ${r.height} cm, ${r.qty} ${r.qty === 1 ? 'unidad' : 'unidades'}`;
+    out('material').textContent = money(r.material, 'Lo traés vos');
+    out('machine').textContent = formatARS(r.machine);
+    out('finish').textContent = money(r.finish, 'Sin cargo');
+    out('extras').textContent = money(r.extras, 'Ninguno');
+    out('discountRow').hidden = r.discountRate === 0;
+    out('discountLabel').textContent = `Descuento por cantidad (${Math.round(r.discountRate * 100)} %)`;
+    out('discount').textContent = '− ' + formatARS(r.discount);
+    out('delivery').textContent = money(r.delivery, 'Sin cargo');
+    out('total').textContent = formatARS(r.total);
+    out('perUnit').textContent = formatARS(r.perUnit);
+    out('finishName').textContent = r.finishName;
+    (out('wa') as HTMLAnchorElement).href = waLink(phone, quoteMessage(r));
+
+    const scale = Math.min(240 / r.width, 160 / r.height);
+    const piece = out('piece');
+    piece.style.width = Math.max(14, Math.round(r.width * scale)) + 'px';
+    piece.style.height = Math.max(14, Math.round(r.height * scale)) + 'px';
+    piece.style.background = rates.finishes[input.finishIndex]?.swatch ?? rates.finishes[0].swatch;
+    out('dimW').textContent = `${r.width} cm`;
+    out('dimH').textContent = `${r.height} cm`;
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  form.addEventListener('submit', (e) => e.preventDefault());
+  render();
+</script>
+
+<style>
+  .q-head { padding-block: 40px 32px; display: flex; flex-direction: column; gap: 18px; }
+  .q-body { display: flex; flex-wrap: wrap; gap: 32px; align-items: start; padding-bottom: var(--section); }
+  .q-form { flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 20px; }
+  .q-step { margin: 0; border: 1px solid var(--arena); background: var(--hueso); border-radius: 24px; padding: 22px 24px 24px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+  .q-step legend { font-family: var(--f-display); font-size: 1.45rem; padding: 0 8px; margin-left: -8px; }
+  .q-hint { font-size: 0.9rem; color: var(--tierra); }
+
+  .pills { display: flex; flex-wrap: wrap; gap: 10px; }
+  .pills[hidden] { display: none; }
+  .pills--cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .pill { position: relative; cursor: pointer; }
+  .pill input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .pill > span { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 10px 18px; border-radius: 999px; border: 1.5px solid var(--arena-2); background: #fff; font-weight: 600; font-size: 0.95rem; transition: background-color .15s, color .15s, border-color .15s; }
+  .pills--cards .pill > span { border-radius: 16px; min-height: 60px; }
+  .pill--two > span { flex-direction: column; align-items: start; gap: 2px; }
+  .pill--two small { font-weight: 400; font-size: 0.85rem; }
+  .pill input:checked + span { background: var(--quemado); border-color: var(--quemado); color: var(--hueso); }
+  .pill input:focus-visible + span { outline: 3px solid var(--algarrobo); outline-offset: 2px; }
+  .pill:hover input:not(:checked) + span { border-color: var(--quemado); }
+  .swatch { width: 14px; height: 14px; border-radius: 999px; border: 1px solid rgba(43,29,20,.3); display: inline-block; }
+
+  .q-nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
+  .q-nums label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; font-size: 0.95rem; }
+  .q-nums input { height: 50px; border-radius: 12px; border: 1px solid var(--arena-2); background: #fff; padding: 0 14px; font-size: 1.05rem; }
+
+  .q-side { flex: 1 1 340px; min-width: 0; position: sticky; top: 20px; display: flex; flex-direction: column; gap: 16px; }
+  .q-preview { height: 240px; background: var(--celeste); border-radius: 24px; display: grid; place-items: center; position: relative; }
+  .q-piece { position: relative; border: 2px solid var(--algarrobo); border-radius: 6px; transition: width .2s, height .2s, background-color .2s; }
+  @media (prefers-reduced-motion: reduce) { .q-piece { transition: none; } }
+  .q-dim { position: absolute; font-size: 0.75rem; font-weight: 700; color: var(--celeste-tinta); white-space: nowrap; }
+  .q-dim--w { top: -22px; left: 50%; transform: translateX(-50%); }
+  .q-dim--h { left: calc(100% + 8px); top: 50%; transform: translateY(-50%); }
+  .q-preview__label { position: absolute; left: 16px; bottom: 12px; font-size: 0.8rem; color: var(--celeste-tinta); }
+
+  .q-ticket { background: var(--algarrobo); color: var(--hueso); border-radius: 24px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  .q-ticket__title { font-size: 1.6rem; }
+  .q-ticket__sum { font-size: 0.9rem; color: var(--crema-oscuro); }
+  .q-lines { margin: 0; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--tierra); padding-top: 12px; font-size: 0.92rem; }
+  .q-lines div { display: flex; justify-content: space-between; gap: 12px; }
+  .q-lines div[hidden] { display: none; }
+  .q-lines dt { color: var(--crema-oscuro); }
+  .q-lines dd { margin: 0; text-align: right; }
+  .q-total { border-top: 1px dashed var(--tierra-suave); padding-top: 14px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .q-total strong { white-space: nowrap; font-family: var(--f-display); font-weight: 400; font-size: 2.3rem; line-height: 1; }
+  .q-unit { color: var(--oro); font-size: 0.92rem; }
+  .q-send { margin-top: 6px; width: 100%; }
+  .q-note { font-size: 0.8rem; color: var(--arena-2); }
+  @media (max-width: 900px) { .q-side { position: static; } }
+</style>
